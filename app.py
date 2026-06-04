@@ -186,4 +186,32 @@ if uploaded_file is not None:
                     ws_summary.cell(row=4, column=2, value="=B2+B3")
                     
                     for r_idx in range(2, 5):
-                        ws_summary.cell(row=r_idx, column=1
+                        ws_summary.cell(row=r_idx, column=1).font = Font(name="Calibri", size=11, bold=(r_idx==4))
+                        v_cell = ws_summary.cell(row=r_idx, column=2)
+                        v_cell.font, v_cell.number_format, v_cell.alignment = Font(name="Calibri", size=11, bold=(r_idx==4)), '$#,##0.00', right_align
+                        if r_idx == 4:
+                            ws_summary.cell(row=r_idx, column=1).border = double_bottom
+                            v_cell.border = double_bottom
+                            
+                    # Auto-Scale Columns Matrix
+                    for ws in [ws_ledger, ws_summary]:
+                        for col in ws.columns:
+                            max_len = max(len(str(cell.value or '')) for cell in col)
+                            ws.column_dimensions[get_column_letter(col[0].column)].width = max(max_len + 4, 15)
+                            
+                    # --- 6. EXPORT PROTOCOL ---
+                    excel_buffer = io.BytesIO()
+                    wb.save(excel_buffer)
+                    excel_data = excel_buffer.getvalue()
+                    
+                    st.balloons()
+                    st.download_button(
+                        label=f"📥 Download {business_type} Financial Report (.xlsx)",
+                        data=excel_data,
+                        file_name=f"{business_type.lower().replace(' ', '_')}_financials_2026.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        type="primary"
+                    )
+                    
+                except Exception as e:
+                    st.error(f"❌ Core System Exception: {e}")
